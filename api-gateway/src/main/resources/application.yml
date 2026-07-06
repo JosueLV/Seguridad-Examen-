@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: "optional:configserver:http://localhost:8088"
+  cloud:
+    gateway:
+      routes:
+        # 1. Ruta pública para ir a fabricar el token
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**
+
+        # 2. Ruta protegida para Clientes
+        - id: ms-clientes
+          uri: lb://ms-clientes
+          predicates:
+            - Path=/api/clientes/**
+
+        # 3. Ruta protegida para Reservas
+        - id: ms-reservas
+          uri: lb://ms-reservas
+          predicates:
+            - Path=/api/reservas/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
